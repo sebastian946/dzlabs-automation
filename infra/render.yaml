@@ -53,7 +53,7 @@ services:
     autoDeploy: true
     envVars:
       - key: PYTHON_VERSION
-        value: "3.12.7"
+        value: "3.13.1"
       - key: DATABASE_URL
         sync: false       # Internal Database URL de dzlabs_app
       - key: ANTHROPIC_API_KEY
