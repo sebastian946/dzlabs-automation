@@ -1,0 +1,64 @@
+services:
+  # n8n
+  - type: web
+    name: dzlabs-n8n
+    runtime: image
+    image:
+      url: docker.io/n8nio/n8n:latest   # mejor fija una versión, ej. n8nio/n8n:1.x.x
+    plan: standard        # 1 CPU / 2 GB
+    region: virginia
+    healthCheckPath: /healthz
+    envVars:
+      - key: N8N_PORT
+        value: "5678"
+      - key: PORT
+        value: "5678"
+      - key: N8N_PROTOCOL
+        value: https
+      - key: WEBHOOK_URL
+        sync: false       # https://dzlabs-n8n.onrender.com/ (la pones al crear)
+      - key: N8N_ENCRYPTION_KEY
+        sync: false       # genérala tú y guárdala en tu gestor de contraseñas
+      - key: GENERIC_TIMEZONE
+        value: America/Bogota
+      - key: DB_TYPE
+        value: postgresdb
+      - key: DB_POSTGRESDB_HOST
+        value: dpg-dck1u8uq1p3s738ofg10-a   # host interno
+      - key: DB_POSTGRESDB_PORT
+        value: "5432"
+      - key: DB_POSTGRESDB_DATABASE
+        value: n8n
+      - key: DB_POSTGRESDB_USER
+        value: dzlabs_app_user
+      - key: DB_POSTGRESDB_PASSWORD
+        sync: false
+      - key: EXECUTIONS_DATA_PRUNE
+        value: "true"
+      - key: EXECUTIONS_DATA_MAX_AGE
+        value: "168"      # 7 días
+      - key: N8N_RUNNERS_ENABLED
+        value: "true"
+
+  # API de agentes
+  - type: web
+    name: dzlabs-api
+    runtime: python
+    rootDir: api
+    plan: starter
+    region: virginia
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: DATABASE_URL
+        sync: false       # Internal Database URL de dzlabs_app
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: VOYAGE_API_KEY
+        sync: false
+      - key: API_KEY
+        generateValue: true   # la X-API-Key que usará n8n
